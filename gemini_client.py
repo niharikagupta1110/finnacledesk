@@ -49,4 +49,48 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 1: Record start time to measure total duration including retries
+    start_time = time.time()
+    
+    # Step 2 & 3: Define inner function with retry decorator
+    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+    def _make_call():
+        # Step 4: Create Gemini client with API key from environment
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        
+        # Step 5: Call Gemini API with correct parameters
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=types.GenerateContentConfig(system_instruction=system_instruction)
+        )
+        
+        # Step 6: Extract response text (empty string if none)
+        reply = getattr(response, "text", "")
+        
+        # Step 7: Extract token counts from response metadata
+        usage = response.usage_metadata
+        usage_metadata = {
+            "input_tokens": usage.prompt_token_count,
+            "output_tokens": usage.candidates_token_count,
+            "total_tokens": usage.total_token_count
+        }
+        
+        # Step 8: Return response data
+        return {
+            "reply": reply,
+            "usage_metadata": usage_metadata
+        }
+    
+    # Step 9: Call inner function and handle retry exhaustion
+    try:
+        result = _make_call()
+    except Exception as e:
+        # If retries are exhausted or any other error, raise GeminiAPIError
+        raise GeminiAPIError("Gemini API call failed after 3 attempts")
+    
+    # Step 10: Calculate duration and return final result
+    duration = time.time() - start_time
+    result["duration"] = duration
+    
+    return result
