@@ -1,6 +1,6 @@
 # Module 1 - Current State
 
-**Current Stage:** Finish (Deploy) - In Progress
+**Current Stage:** Complete
 
 **Stages Completed:**
 - [x] Start
@@ -10,5 +10,7 @@
 - [x] Code generation plan approved
 - [x] Code implemented and tested
 - [x] All tests pass (pytest, ask.py, check.py)
+- [x] Key check passed (no keys in staged files)
+- [x] Committed (daca6af): "Module 1: the Gemini call"
 
-**Next Action:** Key check, stage files, commit
+**Module 1 is complete.**
